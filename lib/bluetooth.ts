@@ -9,12 +9,18 @@ const INDOOR_BIKE_DATA_UUID = 0x2ad2;
 const FITNESS_MACHINE_CONTROL_POINT_UUID = 0x2ad9;
 
 export class SmartTrainerController {
-  private device: BluetoothDevice | null = null;
-  private controlPoint: BluetoothRemoteGATTCharacteristic | null = null;
+  private device: any = null;
+  private controlPoint: any = null;
 
   async connect(onData: (data: TrainerData) => void): Promise<boolean> {
     try {
-      this.device = await navigator.bluetooth.requestDevice({
+      const nav = navigator as any;
+      if (!nav.bluetooth) {
+        alert('Web Bluetooth is not supported in this browser. Please use Google Chrome or Edge.');
+        return false;
+      }
+
+      this.device = await nav.bluetooth.requestDevice({
         filters: [{ services: [FTMS_SERVICE_UUID] }],
       });
 
@@ -23,10 +29,10 @@ export class SmartTrainerController {
 
       const dataChar = await service?.getCharacteristic(INDOOR_BIKE_DATA_UUID);
       await dataChar?.startNotifications();
-      dataChar?.addEventListener('characteristicvaluechanged', (event: Event) => {
-        const target = event.target as BluetoothRemoteGATTCharacteristic;
-        if (target.value) {
-          const parsed = this.parseIndoorBikeData(target.value);
+      dataChar?.addEventListener('characteristicvaluechanged', (event: any) => {
+        const value: DataView | undefined = event.target?.value;
+        if (value) {
+          const parsed = this.parseIndoorBikeData(value);
           onData(parsed);
         }
       });
