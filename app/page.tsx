@@ -59,7 +59,7 @@ export default function IndiaCyclingGame() {
     } else if (weather === 'fog') {
       map.setFog({ range: [0.2, 2.5], color: '#d8dee9', 'horizon-blend': 0.5 });
     } else {
-      map.setFog({ range:, color: '#ffffff', 'horizon-blend': 0.1 });
+      map.setFog({ range: new Array(2, 12) as [number, number], color: '#ffffff', 'horizon-blend': 0.1 });
     }
   }, [weather]);
 
